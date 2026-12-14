@@ -391,20 +391,78 @@ Panitia</textarea>
         .replace(/'/g, '&#39;');
     }
 
+    function applyAdminState(data, quota) {
+      if (Array.isArray(data)) allData = data;
+      if (quota !== undefined) document.getElementById('quotaBadge').textContent = quota;
+      updateStats();
+      renderCurrentTab();
+    }
+
+    function handleServerResponse(res) {
+      hideLoading();
+      showToast(res.message, res.success);
+      if (!res.success) {
+        if (res.message && res.message.includes('Sesi')) handleLogout();
+        return;
+      }
+      applyAdminState(res.data, res.emailQuota);
+    }
+
+    function openAdminDashboard(data, quota) {
+      document.getElementById('publicNavbar').classList.add('d-none');
+      document.getElementById('portalSection').classList.add('d-none');
+      document.getElementById('loginSection').classList.add('d-none');
+      document.getElementById('dashboardSection').classList.remove('d-none');
+      applyAdminState(data || [], quota !== undefined ? quota : '-');
+    }
+
     // ==================== NAVIGASI PORTAL VS LOGIN ADMIN ====================
-    function showPublicView(view) {
-      const isPortal = view === 'portal';
+    function showLoginFormOnly() {
       document.getElementById('publicNavbar').classList.remove('d-none');
       document.getElementById('dashboardSection').classList.add('d-none');
-      document.getElementById('portalSection').classList.toggle('d-none', !isPortal);
-      document.getElementById('loginSection').classList.toggle('d-none', isPortal);
+      document.getElementById('portalSection').classList.add('d-none');
+      document.getElementById('loginSection').classList.remove('d-none');
+      document.getElementById('btnNavPortal').className = 'btn btn-sm btn-outline-light';
+      document.getElementById('btnNavAdmin').className = 'btn btn-sm btn-light fw-semibold';
+    }
 
-      document.getElementById('btnNavPortal').className = isPortal
-        ? 'btn btn-sm btn-light fw-semibold'
-        : 'btn btn-sm btn-outline-light';
-      document.getElementById('btnNavAdmin').className = !isPortal
-        ? 'btn btn-sm btn-light fw-semibold'
-        : 'btn btn-sm btn-outline-light';
+    function showPublicView(view) {
+      if (view === 'login') {
+        let savedToken = null;
+        try { savedToken = sessionStorage.getItem('cert_admin_token'); } catch (_) {}
+
+        if (savedToken) {
+          authToken = savedToken;
+          showLoading('Memulihkan sesi admin...');
+          google.script.run
+            .withSuccessHandler(res => {
+              hideLoading();
+              if (res.success) {
+                openAdminDashboard(res.data, res.emailQuota);
+              } else {
+                try { sessionStorage.removeItem('cert_admin_token'); } catch (_) {}
+                authToken = null;
+                showLoginFormOnly();
+              }
+            })
+            .withFailureHandler(() => {
+              hideLoading();
+              showLoginFormOnly();
+            })
+            .getDashboardData(authToken);
+          return;
+        }
+
+        showLoginFormOnly();
+        return;
+      }
+
+      document.getElementById('publicNavbar').classList.remove('d-none');
+      document.getElementById('dashboardSection').classList.add('d-none');
+      document.getElementById('portalSection').classList.remove('d-none');
+      document.getElementById('loginSection').classList.add('d-none');
+      document.getElementById('btnNavPortal').className = 'btn btn-sm btn-light fw-semibold';
+      document.getElementById('btnNavAdmin').className = 'btn btn-sm btn-outline-light';
     }
 
     // ==================== PENCARIAN SERTIFIKAT PESERTA ====================
@@ -491,17 +549,14 @@ Panitia</textarea>
       const errBox = document.getElementById('loginError');
       errBox.classList.add('d-none');
 
-      showLoading('Memverifikasi akun admin...');
+      showLoading('Masuk ke dashboard...');
       google.script.run
         .withSuccessHandler(res => {
           hideLoading();
           if (res.success) {
             authToken = res.token;
-            document.getElementById('publicNavbar').classList.add('d-none');
-            document.getElementById('portalSection').classList.add('d-none');
-            document.getElementById('loginSection').classList.add('d-none');
-            document.getElementById('dashboardSection').classList.remove('d-none');
-            loadData();
+            try { sessionStorage.setItem('cert_admin_token', authToken); } catch (_) {}
+            openAdminDashboard(res.data, res.emailQuota);
           } else {
             errBox.textContent = res.message;
             errBox.classList.remove('d-none');
@@ -519,6 +574,7 @@ Panitia</textarea>
       google.script.run.logoutAdmin(authToken);
       authToken = null;
       allData = [];
+      try { sessionStorage.removeItem('cert_admin_token'); } catch (_) {}
       document.getElementById('loginForm').reset();
       showPublicView('portal');
     }
@@ -541,19 +597,16 @@ Panitia</textarea>
 
     // ==================== LOAD & RENDER DATA ADMIN ====================
     function loadData() {
-      showLoading('Memuat data dari Spreadsheet...');
+      showLoading('Memuat data terbaru...');
       google.script.run
         .withSuccessHandler(res => {
           hideLoading();
           if (!res.success) {
             showToast(res.message, false);
-            if (res.message.includes('Sesi')) handleLogout();
+            if (res.message && res.message.includes('Sesi')) handleLogout();
             return;
           }
-          allData = res.data;
-          document.getElementById('quotaBadge').textContent = res.emailQuota;
-          updateStats();
-          renderCurrentTab();
+          applyAdminState(res.data, res.emailQuota);
         })
         .withFailureHandler(err => {
           hideLoading();
@@ -594,7 +647,7 @@ Panitia</textarea>
               <button class="btn btn-outline-primary btn-sm me-1" onclick="openModal('${escapeHtml(d.id)}')">
                 <i class="bi bi-pencil"></i> Edit
               </button>
-              <button class="btn btn-outline-danger btn-sm" onclick="handleDelete('${escapeHtml(d.id)}', '${escapeHtml(d.nama)}')">
+              <button class="btn btn-outline-danger btn-sm" onclick="handleDelete('${escapeHtml(d.id)}')">
                 <i class="bi bi-trash"></i>
               </button>
             </td>
@@ -694,11 +747,7 @@ Panitia</textarea>
       modalInstance.hide();
       showLoading('Menyimpan data...');
       google.script.run
-        .withSuccessHandler(res => {
-          hideLoading();
-          showToast(res.message, res.success);
-          if (res.success) loadData();
-        })
+        .withSuccessHandler(handleServerResponse)
         .withFailureHandler(err => {
           hideLoading();
           showToast(err.message, false);
@@ -706,15 +755,14 @@ Panitia</textarea>
         .saveParticipant(authToken, payload);
     });
 
-    function handleDelete(id, nama) {
-      if (!confirm('Hapus data peserta "' + nama + '" beserta file PDF-nya?')) return;
+    function handleDelete(id) {
+      const item = allData.find(d => d.id === id);
+      const label = item ? item.nama : id;
+      if (!confirm('Hapus data peserta "' + label + '" beserta file PDF-nya?')) return;
+
       showLoading('Menghapus data...');
       google.script.run
-        .withSuccessHandler(res => {
-          hideLoading();
-          showToast(res.message, res.success);
-          if (res.success) loadData();
-        })
+        .withSuccessHandler(handleServerResponse)
         .withFailureHandler(err => {
           hideLoading();
           showToast(err.message, false);
@@ -726,11 +774,7 @@ Panitia</textarea>
     function handleGenerate(id) {
       showLoading('Sedang membuat PDF sertifikat...');
       google.script.run
-        .withSuccessHandler(res => {
-          hideLoading();
-          showToast(res.message, res.success);
-          if (res.success) loadData();
-        })
+        .withSuccessHandler(handleServerResponse)
         .withFailureHandler(err => {
           hideLoading();
           showToast(err.message, false);
@@ -742,11 +786,7 @@ Panitia</textarea>
       if (!confirm('Generate sertifikat untuk semua peserta yang berstatus Belum?')) return;
       showLoading('Memproses generate massal... Mohon tunggu.');
       google.script.run
-        .withSuccessHandler(res => {
-          hideLoading();
-          showToast(res.message, res.success);
-          if (res.success) loadData();
-        })
+        .withSuccessHandler(handleServerResponse)
         .withFailureHandler(err => {
           hideLoading();
           showToast(err.message, false);
@@ -760,11 +800,7 @@ Panitia</textarea>
       const body = document.getElementById('emailBody').value;
       showLoading('Mengirim email sertifikat...');
       google.script.run
-        .withSuccessHandler(res => {
-          hideLoading();
-          showToast(res.message, res.success);
-          if (res.success) loadData();
-        })
+        .withSuccessHandler(handleServerResponse)
         .withFailureHandler(err => {
           hideLoading();
           showToast(err.message, false);
@@ -778,11 +814,7 @@ Panitia</textarea>
       const body = document.getElementById('emailBody').value;
       showLoading('Mengirim email massal... Mohon tunggu.');
       google.script.run
-        .withSuccessHandler(res => {
-          hideLoading();
-          showToast(res.message, res.success);
-          if (res.success) loadData();
-        })
+        .withSuccessHandler(handleServerResponse)
         .withFailureHandler(err => {
           hideLoading();
           showToast(err.message, false);
