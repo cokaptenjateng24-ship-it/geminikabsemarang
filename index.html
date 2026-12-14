@@ -11,21 +11,93 @@
     .portal-hero {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
       color: #fff;
-      padding: 3.5rem 1rem 4.5rem;
+      padding: 3.5rem 1rem 4.75rem;
     }
     .search-box-card {
-      margin-top: -2.75rem;
+      margin-top: -3rem;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.09);
+    }
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0 12px;
+      height: 50px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .search-input-wrap:focus-within {
+      background: #fff;
+      border-color: #0d6efd;
+      box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.14);
+    }
+    .search-input-wrap input {
       border: none;
-      border-radius: 14px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      background: transparent;
+      box-shadow: none !important;
+      outline: none;
+      width: 100%;
+      font-size: 0.98rem;
+      color: #0f172a;
+    }
+    .btn-clear-search {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      padding: 4px 6px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .btn-clear-search:hover { color: #475569; }
+    .btn-search-main {
+      height: 50px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      padding: 0 1.4rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      box-shadow: 0 4px 12px rgba(13, 110, 253, 0.24);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-search-main:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(13, 110, 253, 0.32);
     }
     .cert-result-card {
-      border: none;
-      border-left: 5px solid #0d6efd;
-      border-radius: 12px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-left: 5px solid #198754;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cert-result-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     }
     .cert-result-card.pending { border-left-color: #f59e0b; }
+    .btn-download-cert {
+      border-radius: 10px;
+      font-weight: 600;
+      padding: 0.55rem 1.15rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 4px 10px rgba(25, 135, 84, 0.22);
+    }
+    .btn-preview-cert {
+      border-radius: 10px;
+      font-weight: 500;
+      padding: 0.55rem 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
     .login-wrapper {
       min-height: calc(100vh - 58px);
       display: flex;
@@ -92,50 +164,470 @@
 
   <!-- ==================== NAVBAR PUBLIK (PORTAL & LOGIN) ==================== -->
   <nav id="publicNavbar" class="navbar navbar-expand navbar-dark bg-dark px-3 px-md-4 py-2 border-bottom border-secondary border-opacity-25">
-    <a class="navbar-brand fw-bold d-flex align-items-center" href="#" onclick="showPublicView('portal'); return false;">
+    <a class="navbar-brand fw-bold d-flex align-items-center" href="javascript:void(0)" onclick="showPublicView('portal')">
       <i class="bi bi-award-fill text-info me-2"></i> E-Sertifikat
     </a>
     <div class="ms-auto d-flex gap-2">
-      <button id="btnNavPortal" class="btn btn-sm btn-light fw-semibold" onclick="showPublicView('portal')">
+      <button type="button" id="btnNavPortal" class="btn btn-sm btn-light fw-semibold" onclick="showPublicView('portal')">
         <i class="bi bi-download me-1"></i> Menu Peserta
       </button>
-      <button id="btnNavAdmin" class="btn btn-sm btn-outline-light" onclick="showPublicView('login')">
+      <button type="button" id="btnNavAdmin" class="btn btn-sm btn-outline-light" onclick="showPublicView('login')">
         <i class="bi bi-shield-lock me-1"></i> Login Admin
       </button>
     </div>
   </nav>
 
-  <!-- ==================== MENU PESERTA (CARI SEBAGIAN NAMA & UNDUH MANUAL) ==================== -->
+  <!-- ==================== MENU PESERTA (CARI NAMA & TOMBOL UNDUH) ==================== -->
   <div id="portalSection">
     <div class="portal-hero text-center">
-      <div class="container" style="max-width: 720px;">
+      <div class="container" style="max-width: 740px;">
         <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mb-2 px-3 py-2">
           <i class="bi bi-patch-check-fill me-1"></i> Layanan Unduh Mandiri Peserta
         </span>
         <h2 class="fw-bold mb-2">Unduh E-Sertifikat Anda</h2>
         <p class="text-white-50 mb-0">
-          Masukkan <strong>nama</strong> Anda untuk mencari sertifikat, lalu tekan tombol unduh pada data yang sesuai.
+          Ketik <strong>nama</strong> Anda pada kolom di bawah untuk menampilkan tombol unduh sertifikat.
         </p>
       </div>
     </div>
 
-    <div class="container pb-5" style="max-width: 720px;">
-      <!-- Form Pencarian Peserta -->
-      <div class="card search-box-card p-4 mb-4">
-        <form id="portalSearchForm" class="row g-2">
-          <div class="col-sm-9">
-            <div class="input-group">
-              <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
+    <div class="container pb-5" style="max-width: 740px;">
+      <!-- Kotak Pencarian Peserta (Tanpa Tag Form agar Aman dari Refresh Iframe) -->
+      <div class="card search-box-card p-3 p-md-4 mb-4">
+        <div class="row g-2 align-items-center">
+          <div class="col-12 col-sm">
+            <div class="search-input-wrap">
+              <i class="bi bi-search text-primary me-2 fs-5"></i>
               <input
                 type="text"
                 id="portalKeyword"
-                class="form-control form-control-lg fs-6"
                 placeholder="Ketik sebagian atau nama lengkap (Contoh: Budi)"
                 autocomplete="off"
-                minlength="2"
-                required
               />
+              <button
+                type="button"
+                id="btnClearSearch"
+                class="btn-clear-search d-none"
+                title="Hapus pencarian"
+                onclick="clearPortalSearch()"
+              >
+                <i class="bi bi-x-circle-fill"></i>
+              </button>
             </div>
           </div>
-          <div class="col-sm-3 d-grid">
-            <button type="submit" class="btn btn-primary fw-semibold">
+          <div class="col-12 col-sm-auto d-grid">
+            <button type="button" id="btnSearchSubmit" class="btn btn-primary btn-search-main" onclick="executePortalSearch()">
+              <i class="bi bi-search"></i>
+              <span>Cari Sertifikat</span>
+            </button>
+          </div>
+        </div>
+        <div class="form-text mt-2 px-1">
+          <i class="bi bi-info-circle me-1"></i> Masukkan minimal 2 huruf nama Anda, lalu klik tombol <strong>Unduh Sertifikat</strong> yang muncul.
+        </div>
+      </div>
+
+      <!-- Area Hasil Pencarian -->
+      <div id="portalResultArea"></div>
+    </div>
+  </div>
+
+  <!-- ==================== HALAMAN LOGIN ADMIN ==================== -->
+  <div id="loginSection" class="login-wrapper p-3 d-none">
+    <div class="card login-card p-4">
+      <div class="text-center mb-4">
+        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 56px; height: 56px;">
+          <i class="bi bi-shield-lock-fill fs-2"></i>
+        </div>
+        <h4 class="fw-bold mb-1">Login Admin</h4>
+        <p class="text-muted small mb-0">Masuk untuk kelola data, generate &amp; kirim email</p>
+      </div>
+      <form id="loginForm" onsubmit="return false;">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Username</label>
+          <input type="text" id="loginUser" class="form-control" placeholder="admin" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Password</label>
+          <input type="password" id="loginPass" class="form-control" placeholder="••••••••" required />
+        </div>
+        <div id="loginError" class="alert alert-danger py-2 small d-none"></div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold py-2 mb-2">
+          <i class="bi bi-box-arrow-in-right me-1"></i> Masuk Dashboard
+        </button>
+        <button type="button" class="btn btn-link btn-sm w-100 text-decoration-none text-muted" onclick="showPublicView('portal')">
+          &larr; Kembali ke Menu Peserta
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DASHBOARD ADMIN ==================== -->
+  <div id="dashboardSection" class="container-fluid d-none">
+    <div class="row">
+      <!-- Sidebar Menu Admin -->
+      <nav class="col-md-3 col-lg-2 sidebar p-3 d-flex flex-column">
+        <div class="d-flex align-items-center mb-3 mb-md-4 px-2">
+          <i class="bi bi-award-fill fs-4 text-info me-2"></i>
+          <span class="fs-5 fw-bold">Admin Panel</span>
+        </div>
+
+        <ul class="nav flex-column flex-grow-1">
+          <li class="nav-item">
+            <a class="nav-link active" id="nav-edit" onclick="switchTab('edit')">
+              <i class="bi bi-pencil-square me-2"></i> Edit Data
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" id="nav-generate" onclick="switchTab('generate')">
+              <i class="bi bi-file-earmark-pdf me-2"></i> Generate Sertifikat
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" id="nav-email" onclick="switchTab('email')">
+              <i class="bi bi-envelope-paper me-2"></i> Kirim ke Email
+            </a>
+          </li>
+        </ul>
+
+        <div class="border-top border-secondary pt-3 mt-3">
+          <div class="small text-secondary mb-2 px-2">
+            Kuota Email Harian: <strong class="text-white" id="quotaBadge">-</strong>
+          </div>
+          <button type="button" class="btn btn-outline-danger btn-sm w-100" onclick="handleLogout()">
+            <i class="bi bi-box-arrow-left me-1"></i> Keluar (Admin)
+          </button>
+        </div>
+      </nav>
+
+      <!-- Konten Utama Admin -->
+      <main class="col-md-9 col-lg-10 p-3 p-md-4">
+        <!-- Ringkasan Statistik -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-4">
+            <div class="card stat-card p-3">
+              <div class="text-muted small">Total Peserta</div>
+              <h3 class="fw-bold mb-0" id="statTotal">0</h3>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="card stat-card p-3">
+              <div class="text-muted small">Sertifikat Ter-generate</div>
+              <h3 class="fw-bold text-primary mb-0" id="statGenerated">0</h3>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="card stat-card p-3">
+              <div class="text-muted small">Email Terkirim</div>
+              <h3 class="fw-bold text-success mb-0" id="statSent">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toolbar Pencarian & Refresh -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h4 class="fw-bold mb-0" id="pageTitle">Menu Edit Data Peserta</h4>
+          <div class="d-flex gap-2">
+            <input
+              type="text"
+              id="searchInput"
+              class="form-control form-control-sm"
+              placeholder="Cari nama / instansi / email..."
+              oninput="renderCurrentTab()"
+              style="width: 240px;"
+            />
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="loadData()">
+              <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: EDIT DATA -->
+        <div id="tab-edit" class="tab-pane-custom">
+          <div class="mb-3">
+            <button type="button" class="btn btn-primary btn-sm" onclick="openModal()">
+              <i class="bi bi-plus-lg me-1"></i> Tambah Peserta Baru
+            </button>
+          </div>
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>ID</th>
+                    <th>Nama</th>
+                    <th>Instansi</th>
+                    <th>Email</th>
+                    <th class="text-end">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-edit"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: GENERATE SERTIFIKAT -->
+        <div id="tab-generate" class="tab-pane-custom d-none">
+          <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="text-muted small">Generate PDF otomatis dari template Google Docs (placeholder <code>{{NAMA}}</code>) ke Google Drive.</span>
+            <button type="button" class="btn btn-primary btn-sm" onclick="handleGenerateAll()">
+              <i class="bi bi-lightning-charge-fill me-1"></i> Generate Semua yang Belum
+            </button>
+          </div>
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Nama</th>
+                    <th>Instansi</th>
+                    <th>Status Generate</th>
+                    <th>File PDF</th>
+                    <th class="text-end">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-generate"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: KIRIM KE EMAIL -->
+        <div id="tab-email" class="tab-pane-custom d-none">
+          <div class="card border-0 shadow-sm p-3 mb-3">
+            <h6 class="fw-bold mb-2"><i class="bi bi-sliders me-1"></i> Template Pesan Email</h6>
+            <div class="row g-2">
+              <div class="col-md-5">
+                <label class="form-label small mb-1">Subjek Email</label>
+                <input type="text" id="emailSubject" class="form-control form-control-sm" value="E-Sertifikat Kegiatan - {{NAMA}}" />
+              </div>
+              <div class="col-md-7">
+                <label class="form-label small mb-1">Isi Email (Placeholder: <code>{{NAMA}}</code>, <code>{{INSTANSI}}</code>)</label>
+                <textarea id="emailBody" class="form-control form-control-sm" rows="2">Halo {{NAMA}} ({{INSTANSI}}),
+
+Terima kasih atas partisipasi Anda. Terlampir e-sertifikat resmi Anda dalam format PDF.
+
+Salam hangat,
+Panitia</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="text-muted small">Hanya peserta yang sudah memiliki <strong>Email</strong> dan sertifikat berstatus <strong>Selesai</strong> yang dapat dikirim.</span>
+            <button type="button" class="btn btn-success btn-sm" onclick="handleSendAll()">
+              <i class="bi bi-send-check-fill me-1"></i> Kirim Semua yang Siap
+            </button>
+          </div>
+
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Nama</th>
+                    <th>Instansi</th>
+                    <th>Email Tujuan</th>
+                    <th>Kesiapan</th>
+                    <th>Status Email</th>
+                    <th class="text-end">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-email"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TAMBAH / EDIT PESERTA ==================== -->
+  <div class="modal fade" id="participantModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="participantForm" onsubmit="return false;">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="modalTitle">Tambah Peserta</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="formId" />
+            <input type="hidden" id="formIsEdit" value="false" />
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Nama Lengkap *</label>
+              <input type="text" id="formNama" class="form-control" placeholder="Nama yang tercetak di sertifikat" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Instansi *</label>
+              <input type="text" id="formInstansi" class="form-control" placeholder="Contoh: Universitas / Dinas / Perusahaan" required />
+            </div>
+            <div class="mb-1">
+              <label class="form-label small fw-semibold">Email <span class="text-muted fw-normal">(Opsional, wajib untuk kirim email)</span></label>
+              <input type="email" id="formEmail" class="form-control" placeholder="nama@email.com" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Data</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let authToken = null;
+    let allData = [];
+    let currentTab = 'edit';
+    let modalInstance = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      modalInstance = new bootstrap.Modal(document.getElementById('participantModal'));
+
+      const keywordInput = document.getElementById('portalKeyword');
+      const clearBtn = document.getElementById('btnClearSearch');
+
+      keywordInput.addEventListener('input', () => {
+        clearBtn.classList.toggle('d-none', keywordInput.value.trim().length === 0);
+      });
+
+      keywordInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          executePortalSearch();
+        }
+      });
+
+      document.getElementById('dashboardSection').addEventListener('click', function(e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === 'edit') openModal(id);
+        else if (action === 'delete') handleDelete(id);
+        else if (action === 'generate') handleGenerate(id);
+        else if (action === 'email') handleSendEmail(id);
+      });
+    });
+
+    function clearPortalSearch() {
+      const keywordInput = document.getElementById('portalKeyword');
+      keywordInput.value = '';
+      document.getElementById('btnClearSearch').classList.add('d-none');
+      document.getElementById('portalResultArea').innerHTML = '';
+      keywordInput.focus();
+    }
+
+    function showLoading(text = 'Memproses...') {
+      document.getElementById('loadingText').textContent = text;
+      document.getElementById('loadingOverlay').style.display = 'flex';
+    }
+
+    function hideLoading() {
+      document.getElementById('loadingOverlay').style.display = 'none';
+    }
+
+    function showToast(message, isSuccess = true) {
+      const toastEl = document.getElementById('appToast');
+      toastEl.className = 'toast align-items-center border-0 text-white ' + (isSuccess ? 'bg-success' : 'bg-danger');
+      document.getElementById('toastMsg').textContent = message;
+      bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3500 }).show();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function applyAdminState(data, quota) {
+      if (Array.isArray(data)) allData = data;
+      if (quota !== undefined) document.getElementById('quotaBadge').textContent = quota;
+      updateStats();
+      renderCurrentTab();
+    }
+
+    function handleServerResponse(res) {
+      hideLoading();
+      if (!res) {
+        showToast('Tidak ada respons dari server.', false);
+        return;
+      }
+      showToast(res.message, res.success);
+      if (!res.success) {
+        if (res.message && res.message.includes('Sesi')) handleLogout();
+        return;
+      }
+      applyAdminState(res.data, res.emailQuota);
+    }
+
+    function openAdminDashboard(data, quota) {
+      document.getElementById('publicNavbar').classList.add('d-none');
+      document.getElementById('portalSection').classList.add('d-none');
+      document.getElementById('loginSection').classList.add('d-none');
+      document.getElementById('dashboardSection').classList.remove('d-none');
+      applyAdminState(data || [], quota !== undefined ? quota : '-');
+    }
+
+    // ==================== NAVIGASI PORTAL VS LOGIN ADMIN ====================
+    function showLoginFormOnly() {
+      document.getElementById('publicNavbar').classList.remove('d-none');
+      document.getElementById('dashboardSection').classList.add('d-none');
+      document.getElementById('portalSection').classList.add('d-none');
+      document.getElementById('loginSection').classList.remove('d-none');
+      document.getElementById('btnNavPortal').className = 'btn btn-sm btn-outline-light';
+      document.getElementById('btnNavAdmin').className = 'btn btn-sm btn-light fw-semibold';
+    }
+
+    function showPublicView(view) {
+      if (view === 'login') {
+        let savedToken = null;
+        try { savedToken = sessionStorage.getItem('cert_admin_token'); } catch (_) {}
+
+        if (savedToken) {
+          authToken = savedToken;
+          showLoading('Memulihkan sesi admin...');
+          google.script.run
+            .withSuccessHandler(res => {
+              hideLoading();
+              if (res && res.success) {
+                openAdminDashboard(res.data, res.emailQuota);
+              } else {
+                try { sessionStorage.removeItem('cert_admin_token'); } catch (_) {}
+                authToken = null;
+                showLoginFormOnly();
+              }
+            })
+            .withFailureHandler(() => {
+              hideLoading();
+              showLoginFormOnly();
+            })
+            .getDashboardData(authToken);
+          return;
+        }
+
+        showLoginFormOnly();
+        return;
+      }
+
+      document.getElementById('publicNavbar').classList.remove('d-none');
+      document.getElementById('dashboardSection').classList.add('d-none');
+      document.getElementById('portalSection').classList.remove('d-none');
+      document.getElementById('loginSection').classList.add('d-none');
+      document.getElementById('btnNavPortal').className = 'btn btn-sm btn-light fw-semibold';
+      document.getElementById('btnNavAdmin').className = 'btn btn-sm btn-outline-light';
+    }
+
+    // ==================== PENCARIAN NAMA PESERTA & TAMPILKAN TOMBOL UNDUH ====================
+    function setSearchButtonLoading(isLoading) {
+      const btn = document.getElementById('btnSearchSubmit');
+      btn.disabled = isLoading;
+      btn.innerHTML = isLoading
+        ? '<span class
