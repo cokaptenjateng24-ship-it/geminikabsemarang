@@ -77,4 +77,65 @@
   <!-- Loading Overlay -->
   <div id="loadingOverlay">
     <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
-    <div class="mt-
+    <div class="mt-2 fw-semibold text-dark" id="loadingText">Memproses...</div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div class="position-fixed top-0 end-0 p-3" style="z-index: 10000;">
+    <div id="appToast" class="toast align-items-center border-0" role="alert">
+      <div class="d-flex">
+        <div class="toast-body fw-medium" id="toastMsg"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NAVBAR PUBLIK (PORTAL & LOGIN) ==================== -->
+  <nav id="publicNavbar" class="navbar navbar-expand navbar-dark bg-dark px-3 px-md-4 py-2 border-bottom border-secondary border-opacity-25">
+    <a class="navbar-brand fw-bold d-flex align-items-center" href="#" onclick="showPublicView('portal'); return false;">
+      <i class="bi bi-award-fill text-info me-2"></i> E-Sertifikat
+    </a>
+    <div class="ms-auto d-flex gap-2">
+      <button id="btnNavPortal" class="btn btn-sm btn-light fw-semibold" onclick="showPublicView('portal')">
+        <i class="bi bi-download me-1"></i> Menu Peserta
+      </button>
+      <button id="btnNavAdmin" class="btn btn-sm btn-outline-light" onclick="showPublicView('login')">
+        <i class="bi bi-shield-lock me-1"></i> Login Admin
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MENU PESERTA (CARI SEBAGIAN NAMA & UNDUH MANUAL) ==================== -->
+  <div id="portalSection">
+    <div class="portal-hero text-center">
+      <div class="container" style="max-width: 720px;">
+        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mb-2 px-3 py-2">
+          <i class="bi bi-patch-check-fill me-1"></i> Layanan Unduh Mandiri Peserta
+        </span>
+        <h2 class="fw-bold mb-2">Unduh E-Sertifikat Anda</h2>
+        <p class="text-white-50 mb-0">
+          Masukkan <strong>nama</strong> Anda untuk mencari sertifikat, lalu tekan tombol unduh pada data yang sesuai.
+        </p>
+      </div>
+    </div>
+
+    <div class="container pb-5" style="max-width: 720px;">
+      <!-- Form Pencarian Peserta -->
+      <div class="card search-box-card p-4 mb-4">
+        <form id="portalSearchForm" class="row g-2">
+          <div class="col-sm-9">
+            <div class="input-group">
+              <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
+              <input
+                type="text"
+                id="portalKeyword"
+                class="form-control form-control-lg fs-6"
+                placeholder="Ketik sebagian atau nama lengkap (Contoh: Budi)"
+                autocomplete="off"
+                minlength="2"
+                required
+              />
+            </div>
+          </div>
+          <div class="col-sm-3 d-grid">
+            <button type="submit" class="btn btn-primary fw-semibold">
